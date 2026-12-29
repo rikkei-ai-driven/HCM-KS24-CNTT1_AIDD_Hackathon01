@@ -36,3 +36,4 @@ Ngày thực hiện: 2026-12-29. Một agent thực hiện, một người đi�
 - Agent hoàn tất,78tests PASS; điều phối đối chiếu XML, review diff và khởi động lại backend.
 - Điều phối thêm thông báo sticky/role alert-status, build frontend PASS và tự chạy16ca HTTP qua Vite với Origin trình duyệt. CSDL chính đã lưu giao #1/#3, gia hạn #8, trả #6 và một đơn tạo thử; xác nhận thêm bằng SELECT MySQL.
 - Bằng chứng mới ở `evidence/browser-origin.json`, `mysql-after-cors-fix.txt`, `backend-tests-cors-fix.json`, `frontend-build-cors-fix.txt`. UI/Console sau sửa chưa tự thao tác được; người dùng có thể tải lại xem các kết quả đã lưu.
+- Người dùng gửi tiếp 5 ảnh sau sửa: xác nhận UI #1/#3 Đang thuê, #8 lịch sử/phí/hạn mới đúng, #6 đủ khoản thanh toán đúng và tạo đơn #24 thành công. Điều phối ghi quan sát tại `evidence/ui-user-verification.md`; chưa kết luận Console sạch vì ảnh còn chỉ báo Issues và mục ẩn. Không thay đổi mã hay chạy lại bộ kiểm thử cho cập nhật bằng chứng này.
