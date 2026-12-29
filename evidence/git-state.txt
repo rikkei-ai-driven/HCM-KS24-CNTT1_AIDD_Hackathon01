@@ -1,0 +1,56 @@
+﻿Snapshot after 17488d4; final evidence-only commit follows.
+
+git log --oneline
+17488d4 docs: record independent verification code review and handoff limits
+3c558cf feat: complete returns fee breakdown and monthly revenue reports
+52489f8 feat: add transactional rental extensions and persistent history
+0b2287c feat: correct pagination filtering and pickup with verified API cases
+6e3426e docs: specify exam rules and staged agent implementation plan
+64dddbc chore: preserve unmodified starter kit
+
+git diff --stat 64dddbc HEAD
+ AGENTS.md                                          |  14 +
+ README.md                                          |  59 +++
+ .../com/cargo/controller/BookingController.java    |  32 +-
+ .../com/cargo/controller/ReportController.java     |  18 +
+ .../java/com/cargo/dto/ExtendBookingRequest.java   |  10 +
+ .../java/com/cargo/dto/ReturnBookingRequest.java   |  13 +
+ .../cargo/exception/GlobalExceptionHandler.java    |   6 +
+ .../java/com/cargo/model/BookingExtension.java     |  40 ++
+ .../repository/BookingExtensionRepository.java     |   9 +
+ .../java/com/cargo/service/BookingService.java     | 212 +++++++-
+ .../cargo/controller/BookingControllerTest.java    |  80 +++
+ .../com/cargo/service/BookingExtensionTest.java    | 131 +++++
+ .../com/cargo/service/BookingReturnReportTest.java | 164 +++++++
+ .../java/com/cargo/service/BookingServiceTest.java | 147 ++++++
+ cargo-rental/database/booking_extensions.sql       |  13 +
+ cargo-rental/frontend/src/App.jsx                  | 170 ++++++-
+ cargo-rental/frontend/src/api/bookingsApi.js       |  31 +-
+ cargo-rental/frontend/src/styles.css               |   7 +
+ docs/AGENT_LOG.md                                  |  30 ++
+ docs/IMPLEMENTER_PROMPT.md                         |   9 +
+ docs/PLAN.md                                       |  10 +
+ docs/SPEC.md                                       |  34 ++
+ docs/UI_CHECKLIST.md                               |  14 +
+ evidence/api-stage-1.json                          | 538 +++++++++++++++++++++
+ evidence/api-stage-2.json                          | 391 +++++++++++++++
+ evidence/api-stage-3.json                          | 394 +++++++++++++++
+ evidence/api-stage-4.json                          | 310 ++++++++++++
+ evidence/backend-tests.txt                         |  28 ++
+ evidence/frontend-build.txt                        |  14 +
+ evidence/frontend-proxy.json                       | 113 +++++
+ scripts/update-submission.mjs                      |  40 ++
+ scripts/verify-api.mjs                             |  89 ++++
+ scripts/verify-frontend.mjs                        |  20 +
+ submission.md                                      | 138 ++++--
+ 34 files changed, 3277 insertions(+), 51 deletions(-)
+
+git status
+On branch main
+nothing to commit, working tree clean
+
+git diff 64dddbc -- sample-agent.diff cargo-rental/database/init.sql
+(no output: original sample and seed unchanged)
+
+Tracked secrets/build/dependency paths:
+(no output: no forbidden tracked paths)
