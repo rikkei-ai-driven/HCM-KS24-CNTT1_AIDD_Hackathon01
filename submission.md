@@ -1,7 +1,7 @@
 # PHIẾU NỘP BÀI – HACKATHON 01
 
 - **Mã đề:** 06
-- **Họ và tên:**
+- **Họ và tên:** Nguyễn Đại Phát
 - **Lớp:** HCM-KS24-CNTT1
 - **Link repository GitHub:** https://github.com/rikkei-ai-driven/HCM-KS24-CNTT1_AIDD_Hackathon01
 - **Hệ điều hành:** Windows
@@ -149,4 +149,4 @@ Lệnh: `node scripts/verify-api.mjs 3`, `node scripts/verify-api.mjs 4`. Kết 
 - **Chưa xác nhận UI/Console trực tiếp:** cả hai lần truy cập công cụ đều báo native pipe/browser host unavailable. Checklist còn cần kiểm tại `docs/UI_CHECKLIST.md`; không ghi nhận các thao tác UI là PASS.
 - Kết quả Git (snapshot sau commit tài liệu/bằng chứng, trước commit lưu snapshot) được lưu tại `evidence/git-state.txt`: `git log --oneline`, `git diff --stat 64dddbc HEAD`, `git status`.
 
-Phạm vi thay đổi gồm API/DTO/service/entity/repository phục vụ đề, React, schema lịch sử riêng, test, tài liệu và bằng chứng. `sample-agent.diff` và `database/init.sql` giữ nguyên; không có tệp `.env`, build, `.gradle`, node_modules hay dist được track. Họ tên chưa được người dùng cung cấp nên để trống, không tự điền.
+Phạm vi thay đổi gồm API/DTO/service/entity/repository phục vụ đề, React, schema lịch sử riêng, test, tài liệu và bằng chứng. `sample-agent.diff` và `database/init.sql` giữ nguyên; không có tệp `.env`, build, `.gradle`, node_modules hay dist được track. Họ tên do người dùng cung cấp và đã được điền trong phiếu.
