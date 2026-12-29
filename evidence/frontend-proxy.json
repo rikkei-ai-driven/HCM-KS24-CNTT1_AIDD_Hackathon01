@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-29T06:22:10.320Z",
+  "base": "http://127.0.0.1:5173",
+  "results": [
+    {
+      "path": "/",
+      "status": 200,
+      "passed": true,
+      "summary": {
+        "bytes": 571
+      }
+    },
+    {
+      "path": "/src/App.jsx",
+      "status": 200,
+      "passed": true,
+      "summary": {
+        "bytes": 93136
+      }
+    },
+    {
+      "path": "/src/styles.css",
+      "status": 200,
+      "passed": true,
+      "summary": {
+        "bytes": 2130
+      }
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "passed": true,
+      "summary": {
+        "today": "2026-12-18",
+        "ok": true
+      }
+    },
+    {
+      "path": "/api/bookings?page=1&size=5",
+      "status": 200,
+      "passed": true,
+      "summary": {
+        "ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "totalItems": 22
+      }
+    },
+    {
+      "path": "/api/bookings/8",
+      "status": 200,
+      "passed": true,
+      "summary": {
+        "booking": {
+          "id": 8,
+          "car": {
+            "id": 6,
+            "name": "Mitsubishi Xpander",
+            "carType": "MPV",
+            "dailyRate": 800000
+          },
+          "customerName": "Hoang Gia Bao",
+          "startDate": "2026-12-20",
+          "endDate": "2026-12-23",
+          "rentalFee": 3200000,
+          "status": "BOOKED",
+          "extensionCount": 0,
+          "extensionFee": 0,
+          "lateFee": 0,
+          "kmDriven": 0,
+          "extraKmFee": 0,
+          "serviceFee": 0,
+          "totalAmount": 0,
+          "returnedDate": null,
+          "returnTime": null
+        },
+        "history": []
+      }
+    },
+    {
+      "path": "/api/reports/monthly?month=2026-11",
+      "status": 200,
+      "passed": true,
+      "summary": {
+        "byCarType": [
+          {
+            "carType": "SEDAN",
+            "count": 2,
+            "revenue": 6812000
+          },
+          {
+            "carType": "SUV",
+            "count": 1,
+            "revenue": 10608000
+          },
+          {
+            "carType": "MPV",
+            "count": 1,
+            "revenue": 2496000
+          }
+        ],
+        "totalBookings": 4,
+        "totalRevenue": 19916000,
+        "month": "2026-11"
+      }
+    }
+  ],
+  "browserUI": "Not verified: native pipe and browser host unavailable"
+}
