@@ -1,0 +1,32 @@
+﻿[
+    {
+        "suite":  "com.cargo.config.CorsConfigTest",
+        "tests":  6,
+        "failures":  0,
+        "errors":  0
+    },
+    {
+        "suite":  "com.cargo.controller.BookingControllerTest",
+        "tests":  5,
+        "failures":  0,
+        "errors":  0
+    },
+    {
+        "suite":  "com.cargo.service.BookingExtensionTest",
+        "tests":  16,
+        "failures":  0,
+        "errors":  0
+    },
+    {
+        "suite":  "com.cargo.service.BookingReturnReportTest",
+        "tests":  29,
+        "failures":  0,
+        "errors":  0
+    },
+    {
+        "suite":  "com.cargo.service.BookingServiceTest",
+        "tests":  22,
+        "failures":  0,
+        "errors":  0
+    }
+]

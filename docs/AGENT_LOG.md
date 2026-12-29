@@ -28,3 +28,11 @@ Ngày thực hiện: 2026-12-29. Một agent thực hiện, một người đi�
 - Review cuối của agent chỉ đọc: không phát hiện thiếu yêu cầu so với SPEC; không dùng nhận xét này thay bằng chứng thực thi.
 - Không kiểm tra UI/Console trực tiếp được: native pipe và browser host đều không khả dụng qua2lần gọi. Ghi rõ ở submission và `docs/UI_CHECKLIST.md`.
 - Không sửa `sample-agent.diff`, `database/init.sql`, ngày hệ thống hoặc commit bí mật/build/dependencies. MySQL test dùng9.2có sẵn, chưa xác nhận trực tiếp8.
+
+## Lượt bổ sung: phản hồi UI và lỗi CORS
+- Người dùng gửi7ảnh: lọc và báo cáo tháng11 đúng, nhưng POST403 và biểu mẫu chỉ loading rồi không đổi dữ liệu.
+- Điều phối tái hiện có/không Origin qua Vite, xác nhận127.0.0.1:5173 chưa nằm trong allowedOrigins của starter. Các kiểm HTTP cũ không gửi Origin nên đã bỏ sót.
+- Giao lại cùng agent: sửa đúng danh sách origin, thêm MVC test dùng CorsConfig thật, kiểm cả POST/OPTIONS và nguồn bị từ chối; không nới wildcard, không thay nghiệp vụ.
+- Agent hoàn tất,78tests PASS; điều phối đối chiếu XML, review diff và khởi động lại backend.
+- Điều phối thêm thông báo sticky/role alert-status, build frontend PASS và tự chạy16ca HTTP qua Vite với Origin trình duyệt. CSDL chính đã lưu giao #1/#3, gia hạn #8, trả #6 và một đơn tạo thử; xác nhận thêm bằng SELECT MySQL.
+- Bằng chứng mới ở `evidence/browser-origin.json`, `mysql-after-cors-fix.txt`, `backend-tests-cors-fix.json`, `frontend-build-cors-fix.txt`. UI/Console sau sửa chưa tự thao tác được; người dùng có thể tải lại xem các kết quả đã lưu.

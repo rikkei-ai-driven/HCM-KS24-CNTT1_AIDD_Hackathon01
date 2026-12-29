@@ -145,8 +145,20 @@ Lệnh: `node scripts/verify-api.mjs 3`, `node scripts/verify-api.mjs 4`. Kết 
 - `gradlew.bat clean test --no-daemon`: BUILD SUCCESSFUL, 72 tests, 0 failures/errors; đã đối chiếu kết quả XML của 4 lớp test. Stdout ở `evidence/backend-tests.txt`.
 - `npm run build`: thành công, Vite 5.4.21, 32 modules; stdout ở `evidence/frontend-build.txt`. Lần đầu bị sandbox chặn esbuild, chạy lại ngoài sandbox qua quyền được duyệt.
 - Người điều phối tự chạy 72/72 ca HTTP đạt; thêm 7/7 đường dẫn frontend/proxy đạt bằng `node scripts/verify-frontend.mjs`, kết quả `evidence/frontend-proxy.json`.
-- Backend khởi động từ `backend/` bằng gradlew và đọc `.env` thật thành công. CSDL trên MySQL chính lúc bàn giao là seed gốc 22 đơn; các ca thay đổi dữ liệu được chạy trên MySQL kiểm thử riêng, đã dừng sau khi kiểm.
-- **Chưa xác nhận UI/Console trực tiếp:** cả hai lần truy cập công cụ đều báo native pipe/browser host unavailable. Checklist còn cần kiểm tại `docs/UI_CHECKLIST.md`; không ghi nhận các thao tác UI là PASS.
+- Backend khởi động từ `backend/` bằng gradlew và đọc `.env` thật thành công. Bộ 72 ca ban đầu thay đổi dữ liệu trên MySQL kiểm thử riêng, đã dừng sau khi kiểm; CSDL MySQL chính giữ seed 22 đơn đến khi kiểm tra bổ sung CORS bên dưới.
+- **UI được xác nhận một phần qua ảnh người dùng:** lọc kết hợp và báo cáo tháng 11 đúng; các thao tác POST ban đầu bị 403 và đã được sửa/kiểm chứng HTTP như mục bổ sung. Công cụ native pipe/browser host vẫn không khả dụng; chưa xác nhận Console và thao tác UI sau bản sửa. Checklist tại `docs/UI_CHECKLIST.md`.
 - Kết quả Git (snapshot sau commit tài liệu/bằng chứng, trước commit lưu snapshot) được lưu tại `evidence/git-state.txt`: `git log --oneline`, `git diff --stat 64dddbc HEAD`, `git status`.
 
 Phạm vi thay đổi gồm API/DTO/service/entity/repository phục vụ đề, React, schema lịch sử riêng, test, tài liệu và bằng chứng. `sample-agent.diff` và `database/init.sql` giữ nguyên; không có tệp `.env`, build, `.gradle`, node_modules hay dist được track. Họ tên do người dùng cung cấp và đã được điền trong phiếu.
+
+### Bổ sung: sửa lỗi 403 khi thao tác từ 127.0.0.1
+
+Người dùng kiểm UI và gửi ảnh: GET/lọc/báo cáo hoạt động, POST giao xe/gia hạn/trả xe/tạo đơn trả403. Điều phối tái hiện qua Vite: `POST /api/bookings/999999/pickup` với Origin `http://localhost:5173` trả404 JSON, còn Origin `http://127.0.0.1:5173` trả403 `Invalid CORS request`. Bộ kiểm HTTP trước đó thiếu Origin của trình duyệt nên chưa phát hiện lỗi này.
+
+Sửa `CorsConfig` cho phép đúng hai origin localhost và127.0.0.1 ở cổng5173. Thêm test MVC với cấu hình CORS thật cho POST/OPTIONS của cả4API; nguồn ngoài danh sách vẫn bị chặn. Thông báo UI dùng role alert/status và vị trí sticky để nhìn thấy khi đang cuộn xuống biểu mẫu.
+
+- `gradlew.bat test --no-daemon`:78 tests,0 failures/errors; kết quả XML được trích tại `evidence/backend-tests-cors-fix.json`.
+- `npm run build`: PASS; stdout ở `evidence/frontend-build-cors-fix.txt`.
+- `node scripts/verify-browser-origin.mjs`:16/16 ca PASS qua Vite, gửi Origin thật của trình duyệt; `evidence/browser-origin.json`. OPTIONS qua Vite trả204 hợp lệ; POST không còn bị403 ở hai origin được phép.
+- Các thao tác xác nhận lần này thực hiện trên MySQL chính: #1/#3 thành ON_TRIP; #8 gia hạn7ngày tới2026-12-30, phí4.600.000 và1dòng lịch sử; #6 RETURNED với tổng5.840.000. Tạo thêm đơn thử `QA browser origin` ở2027-02-15–16, tiền thuê1.400.000. Không reset CSDL hoặc sửa seed.
+- Truy vấn MySQL độc lập xác nhận dữ liệu lưu: `evidence/mysql-after-cors-fix.txt`. Báo cáo tháng11 vẫn4đơn và19.916.000.

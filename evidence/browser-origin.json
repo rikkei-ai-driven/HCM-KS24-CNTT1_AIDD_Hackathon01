@@ -1,0 +1,410 @@
+{
+  "at": "2026-12-29T06:36:25.193Z",
+  "base": "http://127.0.0.1:5173",
+  "results": [
+    {
+      "name": "POST reaches controller http://localhost:5173",
+      "method": "POST",
+      "path": "/api/bookings/999999/pickup",
+      "origin": "http://localhost:5173",
+      "status": 404,
+      "allowOrigin": "http://localhost:5173",
+      "response": {
+        "error": "Booking not found"
+      },
+      "passed": true
+    },
+    {
+      "name": "JSON preflight http://localhost:5173",
+      "method": "OPTIONS",
+      "path": "/api/bookings/999999/extend",
+      "origin": "http://localhost:5173",
+      "status": 204,
+      "allowOrigin": "http://localhost:5173",
+      "response": "",
+      "passed": true
+    },
+    {
+      "name": "POST reaches controller http://127.0.0.1:5173",
+      "method": "POST",
+      "path": "/api/bookings/999999/pickup",
+      "origin": "http://127.0.0.1:5173",
+      "status": 404,
+      "allowOrigin": "http://127.0.0.1:5173",
+      "response": {
+        "error": "Booking not found"
+      },
+      "passed": true
+    },
+    {
+      "name": "JSON preflight http://127.0.0.1:5173",
+      "method": "OPTIONS",
+      "path": "/api/bookings/999999/extend",
+      "origin": "http://127.0.0.1:5173",
+      "status": 204,
+      "allowOrigin": "http://127.0.0.1:5173",
+      "response": "",
+      "passed": true
+    },
+    {
+      "name": "unapproved origin stays blocked",
+      "method": "POST",
+      "path": "/api/bookings/999999/pickup",
+      "origin": "http://unapproved.invalid",
+      "status": 403,
+      "allowOrigin": null,
+      "response": "Invalid CORS request",
+      "passed": true
+    },
+    {
+      "name": "create validation no CORS rejection",
+      "method": "POST",
+      "path": "/api/bookings",
+      "origin": "http://127.0.0.1:5173",
+      "input": {},
+      "status": 400,
+      "allowOrigin": "http://127.0.0.1:5173",
+      "response": {
+        "error": "customerName is required"
+      },
+      "passed": true
+    },
+    {
+      "name": "extend validation no CORS rejection",
+      "method": "POST",
+      "path": "/api/bookings/8/extend",
+      "origin": "http://127.0.0.1:5173",
+      "input": {
+        "extraDays": "7"
+      },
+      "status": 400,
+      "allowOrigin": "http://127.0.0.1:5173",
+      "response": {
+        "error": "extraDays must be a JSON integer between 1 and 10"
+      },
+      "passed": true
+    },
+    {
+      "name": "return validation no CORS rejection",
+      "method": "POST",
+      "path": "/api/bookings/6/return",
+      "origin": "http://127.0.0.1:5173",
+      "input": {
+        "kmDriven": -1,
+        "returnTime": "09:00"
+      },
+      "status": 400,
+      "allowOrigin": "http://127.0.0.1:5173",
+      "response": {
+        "error": "kmDriven must be a nonnegative JSON integer within supported range"
+      },
+      "passed": true
+    },
+    {
+      "name": "pickup 1",
+      "method": "POST",
+      "path": "/api/bookings/1/pickup",
+      "origin": "http://127.0.0.1:5173",
+      "status": 200,
+      "allowOrigin": "http://127.0.0.1:5173",
+      "response": {
+        "booking": {
+          "id": 1,
+          "car": {
+            "id": 1,
+            "name": "Toyota Vios",
+            "carType": "SEDAN",
+            "dailyRate": 700000
+          },
+          "customerName": "Nguyen Van An",
+          "startDate": "2026-12-18",
+          "endDate": "2026-12-20",
+          "rentalFee": 2100000,
+          "status": "ON_TRIP",
+          "extensionCount": 0,
+          "extensionFee": 0,
+          "lateFee": 0,
+          "kmDriven": 0,
+          "extraKmFee": 0,
+          "serviceFee": 0,
+          "totalAmount": 0,
+          "returnedDate": null,
+          "returnTime": null
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "pickup 3",
+      "method": "POST",
+      "path": "/api/bookings/3/pickup",
+      "origin": "http://127.0.0.1:5173",
+      "status": 200,
+      "allowOrigin": "http://127.0.0.1:5173",
+      "response": {
+        "booking": {
+          "id": 3,
+          "car": {
+            "id": 3,
+            "name": "Mazda 3",
+            "carType": "SEDAN",
+            "dailyRate": 850000
+          },
+          "customerName": "Le Hoang Nam",
+          "startDate": "2026-12-17",
+          "endDate": "2026-12-20",
+          "rentalFee": 3400000,
+          "status": "ON_TRIP",
+          "extensionCount": 0,
+          "extensionFee": 0,
+          "lateFee": 0,
+          "kmDriven": 0,
+          "extraKmFee": 0,
+          "serviceFee": 0,
+          "totalAmount": 0,
+          "returnedDate": null,
+          "returnTime": null
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "extend 8 seven days",
+      "method": "POST",
+      "path": "/api/bookings/8/extend",
+      "origin": "http://127.0.0.1:5173",
+      "input": {
+        "extraDays": 7
+      },
+      "status": 200,
+      "allowOrigin": "http://127.0.0.1:5173",
+      "response": {
+        "history": [
+          {
+            "id": 1,
+            "bookingId": 8,
+            "oldEndDate": "2026-12-23",
+            "newEndDate": "2026-12-30",
+            "addedDays": 7,
+            "fee": 4600000,
+            "createdAt": "2026-12-18"
+          }
+        ],
+        "fee": 4600000,
+        "booking": {
+          "id": 8,
+          "car": {
+            "id": 6,
+            "name": "Mitsubishi Xpander",
+            "carType": "MPV",
+            "dailyRate": 800000
+          },
+          "customerName": "Hoang Gia Bao",
+          "startDate": "2026-12-20",
+          "endDate": "2026-12-30",
+          "rentalFee": 3200000,
+          "status": "BOOKED",
+          "extensionCount": 1,
+          "extensionFee": 4600000,
+          "lateFee": 0,
+          "kmDriven": 0,
+          "extraKmFee": 0,
+          "serviceFee": 0,
+          "totalAmount": 0,
+          "returnedDate": null,
+          "returnTime": null
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "extension persisted independently",
+      "method": "GET",
+      "path": "/api/bookings/8",
+      "origin": "http://127.0.0.1:5173",
+      "status": 200,
+      "allowOrigin": "http://127.0.0.1:5173",
+      "response": {
+        "history": [
+          {
+            "id": 1,
+            "bookingId": 8,
+            "oldEndDate": "2026-12-23",
+            "newEndDate": "2026-12-30",
+            "addedDays": 7,
+            "fee": 4600000,
+            "createdAt": "2026-12-18"
+          }
+        ],
+        "booking": {
+          "id": 8,
+          "car": {
+            "id": 6,
+            "name": "Mitsubishi Xpander",
+            "carType": "MPV",
+            "dailyRate": 800000
+          },
+          "customerName": "Hoang Gia Bao",
+          "startDate": "2026-12-20",
+          "endDate": "2026-12-30",
+          "rentalFee": 3200000,
+          "status": "BOOKED",
+          "extensionCount": 1,
+          "extensionFee": 4600000,
+          "lateFee": 0,
+          "kmDriven": 0,
+          "extraKmFee": 0,
+          "serviceFee": 0,
+          "totalAmount": 0,
+          "returnedDate": null,
+          "returnTime": null
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "return 6 exact bill",
+      "method": "POST",
+      "path": "/api/bookings/6/return",
+      "origin": "http://127.0.0.1:5173",
+      "input": {
+        "kmDriven": 1029,
+        "returnTime": "09:00"
+      },
+      "status": 200,
+      "allowOrigin": "http://127.0.0.1:5173",
+      "response": {
+        "booking": {
+          "id": 6,
+          "car": {
+            "id": 5,
+            "name": "Hyundai Tucson",
+            "carType": "SUV",
+            "dailyRate": 1000000
+          },
+          "customerName": "Dang Quoc Huy",
+          "startDate": "2026-12-14",
+          "endDate": "2026-12-17",
+          "rentalFee": 4000000,
+          "status": "RETURNED",
+          "extensionCount": 0,
+          "extensionFee": 0,
+          "lateFee": 1500000,
+          "kmDriven": 1029,
+          "extraKmFee": 116000,
+          "serviceFee": 224000,
+          "totalAmount": 5840000,
+          "returnedDate": "2026-12-18",
+          "returnTime": "09:00"
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "return persisted independently",
+      "method": "GET",
+      "path": "/api/bookings/6",
+      "origin": "http://127.0.0.1:5173",
+      "status": 200,
+      "allowOrigin": "http://127.0.0.1:5173",
+      "response": {
+        "history": [],
+        "booking": {
+          "id": 6,
+          "car": {
+            "id": 5,
+            "name": "Hyundai Tucson",
+            "carType": "SUV",
+            "dailyRate": 1000000
+          },
+          "customerName": "Dang Quoc Huy",
+          "startDate": "2026-12-14",
+          "endDate": "2026-12-17",
+          "rentalFee": 4000000,
+          "status": "RETURNED",
+          "extensionCount": 0,
+          "extensionFee": 0,
+          "lateFee": 1500000,
+          "kmDriven": 1029,
+          "extraKmFee": 116000,
+          "serviceFee": 224000,
+          "totalAmount": 5840000,
+          "returnedDate": "2026-12-18",
+          "returnTime": "09:00"
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "create with browser origin",
+      "method": "POST",
+      "path": "/api/bookings",
+      "origin": "http://127.0.0.1:5173",
+      "input": {
+        "carId": 1,
+        "customerName": "QA browser origin",
+        "startDate": "2027-02-15",
+        "endDate": "2027-02-16"
+      },
+      "status": 201,
+      "allowOrigin": "http://127.0.0.1:5173",
+      "response": {
+        "booking": {
+          "id": 23,
+          "car": {
+            "id": 1,
+            "name": "Toyota Vios",
+            "carType": "SEDAN",
+            "dailyRate": 700000
+          },
+          "customerName": "QA browser origin",
+          "startDate": "2027-02-15",
+          "endDate": "2027-02-16",
+          "rentalFee": 1400000,
+          "status": "BOOKED",
+          "extensionCount": 0,
+          "extensionFee": 0,
+          "lateFee": 0,
+          "kmDriven": 0,
+          "extraKmFee": 0,
+          "serviceFee": 0,
+          "totalAmount": 0,
+          "returnedDate": null,
+          "returnTime": null
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "November report unaffected",
+      "method": "GET",
+      "path": "/api/reports/monthly?month=2026-11",
+      "origin": "http://127.0.0.1:5173",
+      "status": 200,
+      "allowOrigin": "http://127.0.0.1:5173",
+      "response": {
+        "totalBookings": 4,
+        "byCarType": [
+          {
+            "carType": "SEDAN",
+            "revenue": 6812000,
+            "count": 2
+          },
+          {
+            "carType": "SUV",
+            "revenue": 10608000,
+            "count": 1
+          },
+          {
+            "carType": "MPV",
+            "revenue": 2496000,
+            "count": 1
+          }
+        ],
+        "month": "2026-11",
+        "totalRevenue": 19916000
+      },
+      "passed": true
+    }
+  ]
+}

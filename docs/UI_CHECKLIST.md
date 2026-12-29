@@ -1,8 +1,8 @@
 # Kiểm tra giao diện cần xác nhận thủ công
 
-Trạng thái: **chưa xác nhận bằng trình duyệt**. Công cụ automation trả `Computer Use native pipe is unavailable` và `The browser access host is unavailable` trong cả hai lần thử. Không suy diễn build/API PASS thành thao tác UI PASS.
+Trạng thái: **đã xác nhận một phần qua ảnh người dùng**: lọc loại/trạng thái, mở chi tiết và báo cáo tháng11 đúng. Ảnh POST lỗi403 đã dẫn tới việc tái hiện/sửa CORS cho127.0.0.1:5173. Sau sửa,16ca HTTP với Origin trình duyệt qua Vite đều PASS. Thao tác UI sau sửa và Console còn cần xác nhận; công cụ automation vẫn không có native pipe/browser host. Không suy diễn HTTP PASS thành thao tác UI PASS.
 
-Ứng dụng đang phục vụ tại http://127.0.0.1:5173, backend dùng cấu hình `.env` của máy và seed 22 đơn ban đầu. Các thao tác dưới đây làm thay đổi dữ liệu bài tập.
+Ứng dụng phục vụ tại http://127.0.0.1:5173, backend dùng `.env` của máy. **Dữ liệu hiện tại đã được kiểm chứng sau sửa:** #1/#3 ON_TRIP; #8 hạn12-30, phí gia hạn4.600.000,1lần/1dòng lịch sử; #6 RETURNED tổng5.840.000; thêm một đơn thử `QA browser origin`. Tải lại trang để xem, tránh gia hạn #8 thêm7ngày lần nữa khi chỉ muốn xác nhận kết quả. Các ca dưới đây mô tả kết quả khi bắt đầu từ seed gốc, có thể dùng để đối chiếu.
 
 1. Danh sách trang1 size5 có #1–5, trang5 có #21–22. Chọn loại xe và trạng thái, kiểm tổng sau lọc và phân trang.
 2. Bấm Giao xe #1 hoặc #3: thành Đang thuê; #2 hoặc #10 hiển thị lỗi nghiệp vụ. Không có exception JavaScript chưa xử lý trong Console.

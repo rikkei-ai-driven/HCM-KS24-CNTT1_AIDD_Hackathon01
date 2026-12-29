@@ -169,7 +169,7 @@ export default function App() {
       <h1>CarGo</h1>
       <div className="meta">Quản lý thuê xe tự lái · Ngày hệ thống: {today}</div>
 
-      {banner && <div className={`banner ${banner.type}`}>{banner.text}</div>}
+      {banner && <div className={`banner ${banner.type}`} role={banner.type === "err" ? "alert" : "status"}>{banner.text}</div>}
 
       <div className="card">
         <h3>Tạo đơn thuê xe</h3>
