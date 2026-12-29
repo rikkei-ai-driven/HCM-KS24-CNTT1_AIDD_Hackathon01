@@ -12,12 +12,15 @@ import com.cargo.repository.BookingExtensionRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.cargo.repository.CarRepository;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.math.BigInteger;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -256,5 +259,80 @@ public class BookingService {
     booking.setRentalFee(checkedMoney(days * car.getDailyRate()));
     booking.setStatus(BookingStatus.BOOKED);
     return bookingRepository.save(booking);
+  }
+
+  @Transactional
+  public Booking returnCar(Long bookingId, JsonNode rawKmDriven, JsonNode rawReturnTime) {
+    if (rawKmDriven == null || !rawKmDriven.isIntegralNumber() || !rawKmDriven.canConvertToInt()
+        || rawKmDriven.intValue() < 0) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "kmDriven must be a nonnegative JSON integer within supported range");
+    }
+    if (rawReturnTime == null || !rawReturnTime.isTextual()
+        || !rawReturnTime.textValue().matches("(?:[01][0-9]|2[0-3]):[0-5][0-9]")) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "returnTime must be a HH:mm string from 00:00 to 23:59");
+    }
+    int kmDriven = rawKmDriven.intValue();
+    String returnTime = rawReturnTime.textValue();
+    Booking booking = findBooking(bookingId);
+    if (booking.getStatus() != BookingStatus.ON_TRIP) {
+      throw new ApiException(HttpStatus.CONFLICT, "Only ON_TRIP bookings can be returned");
+    }
+    LocalDate today = getToday();
+    long lateDays = Math.max(ChronoUnit.DAYS.between(booking.getEndDate(), today), 0);
+    if (today.equals(booking.getEndDate()) && LocalTime.parse(returnTime).isAfter(LocalTime.of(18, 0))) {
+      lateDays = 1;
+    }
+    int lateFee = checkedMoney(lateDays * booking.getCar().getDailyRate() * 3L / 2L);
+    long rentalDays = ChronoUnit.DAYS.between(booking.getStartDate(), booking.getEndDate()) + 1;
+    long freeKm = rentalDays * 250L;
+    int extraKmFee = checkedMoney(Math.max(kmDriven - freeKm, 0L) * 4000L);
+    long subtotal = (long) booking.getRentalFee() + booking.getExtensionFee() + lateFee + extraKmFee;
+    int serviceFee = checkedMoney(subtotal * 4L / 100000L * 1000L);
+    int totalAmount = checkedMoney(subtotal + serviceFee);
+    // Validate all calculated amounts before mutating the persistent booking.
+    booking.setLateFee(lateFee);
+    booking.setKmDriven(kmDriven);
+    booking.setExtraKmFee(extraKmFee);
+    booking.setServiceFee(serviceFee);
+    booking.setTotalAmount(totalAmount);
+    booking.setReturnedDate(today);
+    booking.setReturnTime(returnTime);
+    booking.setStatus(BookingStatus.RETURNED);
+    return bookingRepository.save(booking);
+  }
+
+  @Transactional(readOnly = true)
+  public Map<String, Object> monthlyReport(String rawMonth) {
+    if (rawMonth == null || !rawMonth.matches("[0-9]{4}-[0-9]{2}")) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "month must be a valid YYYY-MM month");
+    }
+    YearMonth month;
+    try {
+      month = YearMonth.parse(rawMonth);
+    } catch (DateTimeParseException ex) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "month must be a valid YYYY-MM month");
+    }
+    List<Booking> returned = bookingRepository.findAllByOrderByIdAsc().stream()
+        .filter(booking -> booking.getStatus() == BookingStatus.RETURNED
+            && booking.getReturnedDate() != null && YearMonth.from(booking.getReturnedDate()).equals(month))
+        .toList();
+    List<Map<String, Object>> byCarType = new ArrayList<>();
+    long totalBookings = 0;
+    long totalRevenue = 0;
+    for (CarType carType : CarType.values()) {
+      long count = 0;
+      long revenue = 0;
+      for (Booking booking : returned) {
+        if (booking.getCar().getCarType() == carType) {
+          count++;
+          revenue += booking.getTotalAmount();
+        }
+      }
+      byCarType.add(Map.of("carType", carType.name(), "count", count, "revenue", revenue));
+      totalBookings += count;
+      totalRevenue += revenue;
+    }
+    return Map.of("month", rawMonth, "byCarType", byCarType,
+        "totalBookings", totalBookings, "totalRevenue", totalRevenue);
   }
 }

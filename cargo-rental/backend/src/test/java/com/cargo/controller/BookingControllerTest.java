@@ -23,7 +23,7 @@ class BookingControllerTest {
     BookingRepository repository = mock(BookingRepository.class);
     when(repository.findAllByOrderByIdAsc()).thenReturn(List.of());
     BookingService service = new BookingService(repository, mock(CarRepository.class), mock(BookingExtensionRepository.class), "2026-12-18");
-    mvc = MockMvcBuilders.standaloneSetup(new BookingController(service))
+    mvc = MockMvcBuilders.standaloneSetup(new BookingController(service), new ReportController(service))
         .setControllerAdvice(new GlobalExceptionHandler()).build();
   }
 
@@ -52,5 +52,29 @@ class BookingControllerTest {
     mvc.perform(post("/api/bookings/999/extend").contentType(MediaType.APPLICATION_JSON).content("{\"extraDays\":3}"))
         .andExpect(status().isNotFound()).andExpect(jsonPath("$.error").value("Booking not found"));
     mvc.perform(get("/api/bookings/999")).andExpect(status().isNotFound());
+  }
+
+  @Test
+  void returnRequiresStrictBodyTypesAndValidTime() throws Exception {
+    for (String json : List.of("{}", "{\"kmDriven\":\"0\",\"returnTime\":\"09:00\"}",
+        "{\"kmDriven\":0,\"returnTime\":900}", "{\"kmDriven\":0,\"returnTime\":\"24:00\"}")) {
+      mvc.perform(post("/api/bookings/999/return").contentType(MediaType.APPLICATION_JSON).content(json))
+          .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").isString());
+    }
+    mvc.perform(post("/api/bookings/999/return")).andExpect(status().isBadRequest());
+    mvc.perform(post("/api/bookings/999/return").contentType(MediaType.APPLICATION_JSON)
+        .content("{\"kmDriven\":0,\"returnTime\":\"00:00\"}"))
+        .andExpect(status().isNotFound()).andExpect(jsonPath("$.error").value("Booking not found"));
+  }
+
+  @Test
+  void reportValidatesMonthAndIncludesZeroGroups() throws Exception {
+    mvc.perform(get("/api/reports/monthly")).andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.error").isString());
+    mvc.perform(get("/api/reports/monthly?month=2026-13")).andExpect(status().isBadRequest());
+    mvc.perform(get("/api/reports/monthly?month=2026-12")).andExpect(status().isOk())
+        .andExpect(jsonPath("$.byCarType.length()").value(3))
+        .andExpect(jsonPath("$.totalBookings").value(0))
+        .andExpect(jsonPath("$.totalRevenue").value(0));
   }
 }

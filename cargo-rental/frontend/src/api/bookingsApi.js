@@ -39,6 +39,18 @@ export async function extendBooking(id, extraDays) {
   }));
 }
 
+export async function returnCar(id, payload) {
+  return parseResponse(await fetch(`/api/bookings/${id}/return`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  }));
+}
+
+export async function fetchMonthlyReport(month) {
+  return parseResponse(await fetch(`/api/reports/monthly?${new URLSearchParams({ month })}`));
+}
+
 export async function createBooking(payload) {
   return parseResponse(
     await fetch("/api/bookings", {

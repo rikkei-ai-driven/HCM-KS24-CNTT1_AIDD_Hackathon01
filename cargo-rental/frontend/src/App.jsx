@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createBooking, fetchBookings, fetchCars, fetchHealth, pickUpCar, fetchBookingDetail, extendBooking } from "./api/bookingsApi";
+import { createBooking, fetchBookings, fetchCars, fetchHealth, pickUpCar, fetchBookingDetail, extendBooking, returnCar, fetchMonthlyReport } from "./api/bookingsApi";
 
 const INITIAL_FORM = {
   carId: "",
@@ -31,6 +31,11 @@ export default function App() {
   const [detail, setDetail] = useState(null);
   const [extraDays, setExtraDays] = useState("1");
   const [extending, setExtending] = useState(false);
+  const [returnForm, setReturnForm] = useState({ kmDriven: "", returnTime: "18:00" });
+  const [returning, setReturning] = useState(false);
+  const [reportMonth, setReportMonth] = useState("");
+  const [report, setReport] = useState(null);
+  const [loadingReport, setLoadingReport] = useState(false);
 
   async function refreshList(nextFilters = filters) {
     try {
@@ -39,6 +44,7 @@ export default function App() {
         fetchBookings({ ...nextFilters, size: PAGE_SIZE }),
       ]);
       setToday(healthData.today);
+      setReportMonth((current) => current || healthData.today.slice(0, 7));
       setForm((current) => ({ ...current, startDate: current.startDate || healthData.today, endDate: current.endDate || healthData.today }));
       setBookings(listData.bookings);
       setPageInfo({ page: listData.page, totalPages: listData.totalPages, totalItems: listData.totalItems });
@@ -73,6 +79,7 @@ export default function App() {
     setPendingPickup(id);
     try {
       await pickUpCar(id);
+      if (detail?.booking.id === id) setDetail(await fetchBookingDetail(id));
       setBanner({ type: "ok", text: `Đã giao xe cho đơn #${id}` });
       await refreshList();
     } catch (err) {
@@ -92,6 +99,7 @@ export default function App() {
     try {
       setDetail(await fetchBookingDetail(id));
       setExtraDays("1");
+      setReturnForm({ kmDriven: "", returnTime: "18:00" });
     } catch (err) {
       setBanner({ type: "err", text: err.message });
     }
@@ -121,6 +129,39 @@ export default function App() {
     const next = { ...filters, page };
     setFilters(next);
     refreshList(next);
+  }
+
+  async function handleReturn(event) {
+    event.preventDefault();
+    const kmDriven = Number(returnForm.kmDriven);
+    if (returnForm.kmDriven === "" || !Number.isSafeInteger(kmDriven) || kmDriven < 0) {
+      setBanner({ type: "err", text: "Số km đã chạy phải là số nguyên không âm" });
+      return;
+    }
+    setReturning(true);
+    try {
+      const data = await returnCar(detail.booking.id, { kmDriven, returnTime: returnForm.returnTime });
+      setDetail((current) => ({ ...current, booking: data.booking }));
+      setBanner({ type: "ok", text: `Đã trả xe đơn #${data.booking.id}, tổng thanh toán ${money(data.booking.totalAmount)}` });
+      await refreshList();
+      if (report) setReport(await fetchMonthlyReport(reportMonth));
+    } catch (err) {
+      setBanner({ type: "err", text: err.message });
+    } finally {
+      setReturning(false);
+    }
+  }
+
+  async function handleReport(event) {
+    event.preventDefault();
+    setLoadingReport(true);
+    try {
+      setReport(await fetchMonthlyReport(reportMonth));
+    } catch (err) {
+      setBanner({ type: "err", text: err.message });
+    } finally {
+      setLoadingReport(false);
+    }
   }
 
   return (
@@ -186,7 +227,8 @@ export default function App() {
                 <td>{STATUS_LABELS[booking.status] || booking.status}</td>
                 <td className="actions">
                   {booking.status === "BOOKED" && <button disabled={pendingPickup !== null} onClick={() => handlePickup(booking.id)}>{pendingPickup === booking.id ? "Đang giao…" : "Giao xe"}</button>}
-                  <button className="secondary" onClick={() => openDetail(booking.id)}>{["BOOKED", "ON_TRIP"].includes(booking.status) ? "Gia hạn / Lịch sử" : "Lịch sử"}</button>
+                  {booking.status === "ON_TRIP" && <button disabled={returning || extending} onClick={() => openDetail(booking.id)}>Trả xe</button>}
+                  <button className="secondary" disabled={returning || extending} onClick={() => openDetail(booking.id)}>{["BOOKED", "ON_TRIP"].includes(booking.status) ? "Gia hạn / Lịch sử" : "Lịch sử"}</button>
                 </td>
               </tr>
             ))}
@@ -200,14 +242,33 @@ export default function App() {
           <button disabled={pageInfo.page >= pageInfo.totalPages} onClick={() => goToPage(pageInfo.page + 1)}>Trang sau</button>
         </div>
       </div>
-      {detail && <section className="card" aria-label="Chi tiết gia hạn">
-        <div className="filter-row"><h3>Đơn #{detail.booking.id} · Gia hạn và lịch sử</h3><button className="secondary" onClick={() => setDetail(null)}>Đóng</button></div>
+      {detail && <section className="card" aria-label="Chi tiết đơn thuê">
+        <div className="filter-row"><h3>Đơn #{detail.booking.id} · Chi tiết và lịch sử</h3><button className="secondary" disabled={returning || extending} onClick={() => setDetail(null)}>Đóng</button></div>
         <p>{detail.booking.car?.name} · {detail.booking.customerName} · {detail.booking.startDate} → {detail.booking.endDate}</p>
         <p>{STATUS_LABELS[detail.booking.status]} · Đã gia hạn {detail.booking.extensionCount}/3 lần · Tổng phí gia hạn: {money(detail.booking.extensionFee)}</p>
         {["BOOKED", "ON_TRIP"].includes(detail.booking.status) && <form className="filter-row" onSubmit={handleExtend}>
           <label>Số ngày thuê thêm <input aria-label="Số ngày thuê thêm" type="number" min="1" max="10" step="1" required value={extraDays} onChange={(e) => setExtraDays(e.target.value)} /></label>
-          <button disabled={extending} type="submit">{extending ? "Đang gia hạn…" : "Gia hạn"}</button>
+          <button disabled={extending || returning} type="submit">{extending ? "Đang gia hạn…" : "Gia hạn"}</button>
         </form>}
+        {detail.booking.status === "ON_TRIP" && <form className="filter-row" onSubmit={handleReturn}>
+          <label>Số km đã chạy <input aria-label="Số km đã chạy" type="number" min="0" step="1" required value={returnForm.kmDriven} onChange={(e) => setReturnForm({ ...returnForm, kmDriven: e.target.value })} /></label>
+          <label>Giờ trả xe <input aria-label="Giờ trả xe" type="time" required value={returnForm.returnTime} onChange={(e) => setReturnForm({ ...returnForm, returnTime: e.target.value })} /></label>
+          <button type="submit" disabled={returning || extending}>{returning ? "Đang trả xe…" : "Xác nhận trả xe"}</button>
+        </form>}
+        {detail.booking.status === "ON_TRIP" && <p className="meta">Trả đúng ngày kết thúc sau 18:00 tính một ngày trễ (150% giá ngày). Trả ngày sau tính theo số ngày chênh lệch.</p>}
+        {detail.booking.status === "RETURNED" && <div>
+          <h4>Chi tiết thanh toán</h4>
+          <p>Đã trả: {detail.booking.returnedDate} lúc {detail.booking.returnTime} · {detail.booking.kmDriven} km</p>
+          <table aria-label="Chi tiết thanh toán"><tbody>
+            <tr><th>Tiền thuê kỳ gốc</th><td>{money(detail.booking.rentalFee)}</td></tr>
+            <tr><th>Phí gia hạn</th><td>{money(detail.booking.extensionFee)}</td></tr>
+            <tr><th>Phí trả trễ</th><td>{money(detail.booking.lateFee)}</td></tr>
+            <tr><th>Phí vượt km</th><td>{money(detail.booking.extraKmFee)}</td></tr>
+            <tr><th>Tạm tính</th><td>{money(detail.booking.rentalFee + detail.booking.extensionFee + detail.booking.lateFee + detail.booking.extraKmFee)}</td></tr>
+            <tr><th>Phí dịch vụ (4%, làm tròn xuống hàng nghìn)</th><td>{money(detail.booking.serviceFee)}</td></tr>
+            <tr><th>Tổng thanh toán</th><td><strong>{money(detail.booking.totalAmount)}</strong></td></tr>
+          </tbody></table>
+        </div>}
         <p className="meta">Lịch sử gồm các lần được ghi nhận từ ứng dụng. Dữ liệu mẫu chỉ cung cấp tổng của các lần gia hạn trước đó.</p>
         <table>
           <thead><tr><th>Ngày gia hạn</th><th>Hạn cũ</th><th>Hạn mới</th><th>Thêm ngày</th><th>Phí lần này</th></tr></thead>
@@ -215,6 +276,22 @@ export default function App() {
         </table>
         {detail.history.length === 0 && <p>Chưa có lần gia hạn được ghi nhận.</p>}
       </section>}
+      <section className="card" aria-label="Báo cáo tháng">
+        <h3>Báo cáo doanh thu tháng</h3>
+        <form className="filter-row" onSubmit={handleReport}>
+          <label>Tháng báo cáo <input aria-label="Tháng báo cáo" type="month" required value={reportMonth} onChange={(e) => { setReportMonth(e.target.value); setReport(null); }} /></label>
+          <button type="submit" disabled={loadingReport}>{loadingReport ? "Đang tải…" : "Xem báo cáo"}</button>
+        </form>
+        <p className="meta">Chỉ tính đơn đã trả theo ngày trả thực tế trong tháng.</p>
+        {report && <div>
+          <p>Tháng {report.month}</p>
+          <table aria-label="Doanh thu theo loại xe">
+            <thead><tr><th>Loại xe</th><th>Số đơn đã trả</th><th>Doanh thu</th></tr></thead>
+            <tbody>{report.byCarType.map((row) => <tr key={row.carType}><td>{row.carType}</td><td>{row.count}</td><td>{money(row.revenue)}</td></tr>)}</tbody>
+            <tfoot><tr><th>Tổng cộng</th><td>{report.totalBookings}</td><td><strong>{money(report.totalRevenue)}</strong></td></tr></tfoot>
+          </table>
+        </div>}
+      </section>
     </div>
   );
 }

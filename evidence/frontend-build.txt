@@ -1,0 +1,14 @@
+﻿
+> cargo-frontend@1.0.0 build
+> vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 32 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.41 kB │ gzip:  0.28 kB
+dist/assets/index-CQbdEWyB.css    1.30 kB │ gzip:  0.59 kB
+dist/assets/index-DS_JFbeR.js   154.60 kB │ gzip: 49.44 kB
+✓ built in 677ms
+

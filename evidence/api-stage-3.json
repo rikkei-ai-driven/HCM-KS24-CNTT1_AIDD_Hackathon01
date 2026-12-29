@@ -1,0 +1,394 @@
+{
+  "at": "2026-12-29T06:19:42.014Z",
+  "base": "http://localhost:8080",
+  "stage": "3",
+  "results": [
+    {
+      "name": "invalid return {}",
+      "method": "POST",
+      "path": "/api/bookings/6/return",
+      "input": {},
+      "status": 400,
+      "response": {
+        "error": "kmDriven must be a nonnegative JSON integer within supported range"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid return {\"kmDriven\":-1,\"returnTime\":\"09:00\"}",
+      "method": "POST",
+      "path": "/api/bookings/6/return",
+      "input": {
+        "kmDriven": -1,
+        "returnTime": "09:00"
+      },
+      "status": 400,
+      "response": {
+        "error": "kmDriven must be a nonnegative JSON integer within supported range"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid return {\"kmDriven\":1.5,\"returnTime\":\"09:00\"}",
+      "method": "POST",
+      "path": "/api/bookings/6/return",
+      "input": {
+        "kmDriven": 1.5,
+        "returnTime": "09:00"
+      },
+      "status": 400,
+      "response": {
+        "error": "kmDriven must be a nonnegative JSON integer within supported range"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid return {\"kmDriven\":\"3\",\"returnTime\":\"09:00\"}",
+      "method": "POST",
+      "path": "/api/bookings/6/return",
+      "input": {
+        "kmDriven": "3",
+        "returnTime": "09:00"
+      },
+      "status": 400,
+      "response": {
+        "error": "kmDriven must be a nonnegative JSON integer within supported range"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid return {\"kmDriven\":true,\"returnTime\":\"09:00\"}",
+      "method": "POST",
+      "path": "/api/bookings/6/return",
+      "input": {
+        "kmDriven": true,
+        "returnTime": "09:00"
+      },
+      "status": 400,
+      "response": {
+        "error": "kmDriven must be a nonnegative JSON integer within supported range"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid return {\"kmDriven\":0,\"returnTime\":\"24:00\"}",
+      "method": "POST",
+      "path": "/api/bookings/6/return",
+      "input": {
+        "kmDriven": 0,
+        "returnTime": "24:00"
+      },
+      "status": 400,
+      "response": {
+        "error": "returnTime must be a HH:mm string from 00:00 to 23:59"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid return {\"kmDriven\":0,\"returnTime\":\"9:00\"}",
+      "method": "POST",
+      "path": "/api/bookings/6/return",
+      "input": {
+        "kmDriven": 0,
+        "returnTime": "9:00"
+      },
+      "status": 400,
+      "response": {
+        "error": "returnTime must be a HH:mm string from 00:00 to 23:59"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid return {\"kmDriven\":0,\"returnTime\":null}",
+      "method": "POST",
+      "path": "/api/bookings/6/return",
+      "input": {
+        "kmDriven": 0,
+        "returnTime": null
+      },
+      "status": 400,
+      "response": {
+        "error": "returnTime must be a HH:mm string from 00:00 to 23:59"
+      },
+      "passed": true
+    },
+    {
+      "name": "return BOOKED rejected",
+      "method": "POST",
+      "path": "/api/bookings/2/return",
+      "input": {
+        "kmDriven": 0,
+        "returnTime": "09:00"
+      },
+      "status": 409,
+      "response": {
+        "error": "Only ON_TRIP bookings can be returned"
+      },
+      "passed": true
+    },
+    {
+      "name": "return missing rejected",
+      "method": "POST",
+      "path": "/api/bookings/999999/return",
+      "input": {
+        "kmDriven": 0,
+        "returnTime": "09:00"
+      },
+      "status": 404,
+      "response": {
+        "error": "Booking not found"
+      },
+      "passed": true
+    },
+    {
+      "name": "late and excess km exact fee",
+      "method": "POST",
+      "path": "/api/bookings/6/return",
+      "input": {
+        "kmDriven": 1029,
+        "returnTime": "09:00"
+      },
+      "status": 200,
+      "response": {
+        "booking": {
+          "id": 6,
+          "car": {
+            "id": 5,
+            "name": "Hyundai Tucson",
+            "carType": "SUV",
+            "dailyRate": 1000000
+          },
+          "customerName": "Dang Quoc Huy",
+          "startDate": "2026-12-14",
+          "endDate": "2026-12-17",
+          "rentalFee": 4000000,
+          "status": "RETURNED",
+          "extensionCount": 0,
+          "extensionFee": 0,
+          "lateFee": 1500000,
+          "kmDriven": 1029,
+          "extraKmFee": 116000,
+          "serviceFee": 224000,
+          "totalAmount": 5840000,
+          "returnedDate": "2026-12-18",
+          "returnTime": "09:00"
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "returned blocks pickup",
+      "method": "POST",
+      "path": "/api/bookings/6/pickup",
+      "input": {
+        "kmDriven": 0,
+        "returnTime": "09:00"
+      },
+      "status": 409,
+      "response": {
+        "error": "Only BOOKED bookings can be picked up"
+      },
+      "passed": true
+    },
+    {
+      "name": "returned blocks extend",
+      "method": "POST",
+      "path": "/api/bookings/6/extend",
+      "input": {
+        "extraDays": 1
+      },
+      "status": 409,
+      "response": {
+        "error": "Only BOOKED or ON_TRIP bookings can be extended"
+      },
+      "passed": true
+    },
+    {
+      "name": "returned blocks return",
+      "method": "POST",
+      "path": "/api/bookings/6/return",
+      "input": {
+        "kmDriven": 0,
+        "returnTime": "09:00"
+      },
+      "status": 409,
+      "response": {
+        "error": "Only ON_TRIP bookings can be returned"
+      },
+      "passed": true
+    },
+    {
+      "name": "early return includes extension fee",
+      "method": "POST",
+      "path": "/api/bookings/4/return",
+      "input": {
+        "kmDriven": 0,
+        "returnTime": "19:00"
+      },
+      "status": 200,
+      "response": {
+        "booking": {
+          "id": 4,
+          "car": {
+            "id": 4,
+            "name": "Toyota Fortuner",
+            "carType": "SUV",
+            "dailyRate": 1200000
+          },
+          "customerName": "Pham Minh Duc",
+          "startDate": "2026-12-15",
+          "endDate": "2026-12-19",
+          "rentalFee": 4800000,
+          "status": "RETURNED",
+          "extensionCount": 1,
+          "extensionFee": 1200000,
+          "lateFee": 0,
+          "kmDriven": 0,
+          "extraKmFee": 0,
+          "serviceFee": 240000,
+          "totalAmount": 6240000,
+          "returnedDate": "2026-12-18",
+          "returnTime": "19:00"
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid month ",
+      "method": "GET",
+      "path": "/api/reports/monthly?month=",
+      "status": 400,
+      "response": {
+        "error": "month must be a valid YYYY-MM month"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid month 2026-13",
+      "method": "GET",
+      "path": "/api/reports/monthly?month=2026-13",
+      "status": 400,
+      "response": {
+        "error": "month must be a valid YYYY-MM month"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid month 11-2026",
+      "method": "GET",
+      "path": "/api/reports/monthly?month=11-2026",
+      "status": 400,
+      "response": {
+        "error": "month must be a valid YYYY-MM month"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid month 2026-1",
+      "method": "GET",
+      "path": "/api/reports/monthly?month=2026-1",
+      "status": 400,
+      "response": {
+        "error": "month must be a valid YYYY-MM month"
+      },
+      "passed": true
+    },
+    {
+      "name": "missing month",
+      "method": "GET",
+      "path": "/api/reports/monthly",
+      "status": 400,
+      "response": {
+        "error": "month must be a valid YYYY-MM month"
+      },
+      "passed": true
+    },
+    {
+      "name": "November report",
+      "method": "GET",
+      "path": "/api/reports/monthly?month=2026-11",
+      "status": 200,
+      "response": {
+        "byCarType": [
+          {
+            "revenue": 6812000,
+            "count": 2,
+            "carType": "SEDAN"
+          },
+          {
+            "revenue": 10608000,
+            "count": 1,
+            "carType": "SUV"
+          },
+          {
+            "revenue": 2496000,
+            "count": 1,
+            "carType": "MPV"
+          }
+        ],
+        "month": "2026-11",
+        "totalRevenue": 19916000,
+        "totalBookings": 4
+      },
+      "passed": true
+    },
+    {
+      "name": "December uses returned date including November end date",
+      "method": "GET",
+      "path": "/api/reports/monthly?month=2026-12",
+      "status": 200,
+      "response": {
+        "byCarType": [
+          {
+            "revenue": 3900000,
+            "count": 1,
+            "carType": "SEDAN"
+          },
+          {
+            "revenue": 16968000,
+            "count": 3,
+            "carType": "SUV"
+          },
+          {
+            "revenue": 8580000,
+            "count": 1,
+            "carType": "MPV"
+          }
+        ],
+        "month": "2026-12",
+        "totalRevenue": 29448000,
+        "totalBookings": 5
+      },
+      "passed": true
+    },
+    {
+      "name": "empty month all types",
+      "method": "GET",
+      "path": "/api/reports/monthly?month=2027-01",
+      "status": 200,
+      "response": {
+        "byCarType": [
+          {
+            "revenue": 0,
+            "count": 0,
+            "carType": "SEDAN"
+          },
+          {
+            "revenue": 0,
+            "count": 0,
+            "carType": "SUV"
+          },
+          {
+            "revenue": 0,
+            "count": 0,
+            "carType": "MPV"
+          }
+        ],
+        "month": "2027-01",
+        "totalRevenue": 0,
+        "totalBookings": 0
+      },
+      "passed": true
+    }
+  ]
+}
