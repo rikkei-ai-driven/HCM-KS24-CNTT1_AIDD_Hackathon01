@@ -20,9 +20,15 @@ public class BookingController {
   @GetMapping
   public Map<String, Object> listBookings(
       @RequestParam(required = false) String status,
-      @RequestParam(defaultValue = "1") int page,
-      @RequestParam(defaultValue = "10") int size) {
-    return bookingService.listBookings(status, page, size);
+      @RequestParam(required = false) String carType,
+      @RequestParam(required = false) String page,
+      @RequestParam(required = false) String size) {
+    return bookingService.listBookings(status, carType, page, size);
+  }
+
+  @PostMapping("/{id}/pickup")
+  public Map<String, Booking> pickUpCar(@PathVariable Long id) {
+    return Map.of("booking", bookingService.pickUpCar(id));
   }
 
   @PostMapping

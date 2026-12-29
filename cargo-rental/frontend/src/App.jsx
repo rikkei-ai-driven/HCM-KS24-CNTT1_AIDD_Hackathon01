@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { createBooking, fetchBookings, fetchCars, fetchHealth } from "./api/bookingsApi";
+import { createBooking, fetchBookings, fetchCars, fetchHealth, pickUpCar } from "./api/bookingsApi";
 
 const INITIAL_FORM = {
-  carId: "1",
+  carId: "",
   customerName: "",
-  startDate: "2026-12-28",
-  endDate: "2026-12-29",
+  startDate: "",
+  endDate: "",
 };
 
 const STATUS_LABELS = {
@@ -25,8 +25,9 @@ export default function App() {
   const [bookings, setBookings] = useState([]);
   const [pageInfo, setPageInfo] = useState({ page: 1, totalPages: 0, totalItems: 0 });
   const [form, setForm] = useState(INITIAL_FORM);
-  const [filters, setFilters] = useState({ status: "", page: 1 });
+  const [filters, setFilters] = useState({ status: "", carType: "", page: 1 });
   const [banner, setBanner] = useState(null);
+  const [pendingPickup, setPendingPickup] = useState(null);
 
   async function refreshList(nextFilters = filters) {
     try {
@@ -35,6 +36,7 @@ export default function App() {
         fetchBookings({ ...nextFilters, size: PAGE_SIZE }),
       ]);
       setToday(healthData.today);
+      setForm((current) => ({ ...current, startDate: current.startDate || healthData.today, endDate: current.endDate || healthData.today }));
       setBookings(listData.bookings);
       setPageInfo({ page: listData.page, totalPages: listData.totalPages, totalItems: listData.totalItems });
     } catch (err) {
@@ -45,7 +47,10 @@ export default function App() {
   useEffect(() => {
     refreshList();
     fetchCars()
-      .then((data) => setCars(data.cars))
+      .then((data) => {
+        setCars(data.cars);
+        setForm((current) => ({ ...current, carId: current.carId || String(data.cars[0]?.id || "") }));
+      })
       .catch((err) => setBanner({ type: "err", text: err.message }));
   }, []);
 
@@ -54,10 +59,23 @@ export default function App() {
     try {
       const data = await createBooking({ ...form, carId: Number(form.carId) });
       setBanner({ type: "ok", text: `Đã tạo đơn #${data.booking.id}` });
-      setForm(INITIAL_FORM);
+      setForm({ ...INITIAL_FORM, carId: String(cars[0]?.id || ""), startDate: today, endDate: today });
       await refreshList();
     } catch (err) {
       setBanner({ type: "err", text: err.message });
+    }
+  }
+
+  async function handlePickup(id) {
+    setPendingPickup(id);
+    try {
+      await pickUpCar(id);
+      setBanner({ type: "ok", text: `Đã giao xe cho đơn #${id}` });
+      await refreshList();
+    } catch (err) {
+      setBanner({ type: "err", text: err.message });
+    } finally {
+      setPendingPickup(null);
     }
   }
 
@@ -114,11 +132,15 @@ export default function App() {
               <option key={value} value={value}>{label}</option>
             ))}
           </select>
+          <select aria-label="Loại xe" value={filters.carType} onChange={(e) => changeFilter("carType", e.target.value)}>
+            <option value="">Tất cả loại xe</option>
+            {["SEDAN", "SUV", "MPV"].map((type) => <option key={type} value={type}>{type}</option>)}
+          </select>
         </div>
         <table>
           <thead>
             <tr>
-              <th>ID</th><th>Xe</th><th>Khách</th><th>Thời gian</th><th>Tiền thuê + gia hạn</th><th>Trạng thái</th>
+              <th>ID</th><th>Xe</th><th>Khách</th><th>Thời gian</th><th>Tiền thuê + gia hạn</th><th>Trạng thái</th><th>Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -130,6 +152,7 @@ export default function App() {
                 <td>{booking.startDate} → {booking.endDate}</td>
                 <td>{money(booking.rentalFee + booking.extensionFee)}</td>
                 <td>{STATUS_LABELS[booking.status] || booking.status}</td>
+                <td>{booking.status === "BOOKED" && <button disabled={pendingPickup !== null} onClick={() => handlePickup(booking.id)}>{pendingPickup === booking.id ? "Đang giao…" : "Giao xe"}</button>}</td>
               </tr>
             ))}
           </tbody>

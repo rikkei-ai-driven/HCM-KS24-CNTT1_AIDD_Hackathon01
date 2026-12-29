@@ -1,0 +1,538 @@
+{
+  "at": "2026-12-29T06:09:16.945Z",
+  "base": "http://localhost:8080",
+  "stage": "1",
+  "results": [
+    {
+      "name": "health fixed today",
+      "method": "GET",
+      "path": "/api/health",
+      "status": 200,
+      "response": {
+        "ok": true,
+        "today": "2026-12-18"
+      },
+      "passed": true
+    },
+    {
+      "name": "first page",
+      "method": "GET",
+      "path": "/api/bookings?page=1&size=5",
+      "status": 200,
+      "response": {
+        "bookings": [
+          {
+            "id": 1,
+            "car": {
+              "id": 1,
+              "name": "Toyota Vios",
+              "carType": "SEDAN",
+              "dailyRate": 700000
+            },
+            "customerName": "Nguyen Van An",
+            "startDate": "2026-12-18",
+            "endDate": "2026-12-20",
+            "rentalFee": 2100000,
+            "status": "BOOKED",
+            "extensionCount": 0,
+            "extensionFee": 0,
+            "lateFee": 0,
+            "kmDriven": 0,
+            "extraKmFee": 0,
+            "serviceFee": 0,
+            "totalAmount": 0,
+            "returnedDate": null,
+            "returnTime": null
+          },
+          {
+            "id": 2,
+            "car": {
+              "id": 2,
+              "name": "Honda City",
+              "carType": "SEDAN",
+              "dailyRate": 750000
+            },
+            "customerName": "Tran Thi Bich",
+            "startDate": "2026-12-19",
+            "endDate": "2026-12-21",
+            "rentalFee": 2250000,
+            "status": "BOOKED",
+            "extensionCount": 0,
+            "extensionFee": 0,
+            "lateFee": 0,
+            "kmDriven": 0,
+            "extraKmFee": 0,
+            "serviceFee": 0,
+            "totalAmount": 0,
+            "returnedDate": null,
+            "returnTime": null
+          },
+          {
+            "id": 3,
+            "car": {
+              "id": 3,
+              "name": "Mazda 3",
+              "carType": "SEDAN",
+              "dailyRate": 850000
+            },
+            "customerName": "Le Hoang Nam",
+            "startDate": "2026-12-17",
+            "endDate": "2026-12-20",
+            "rentalFee": 3400000,
+            "status": "BOOKED",
+            "extensionCount": 0,
+            "extensionFee": 0,
+            "lateFee": 0,
+            "kmDriven": 0,
+            "extraKmFee": 0,
+            "serviceFee": 0,
+            "totalAmount": 0,
+            "returnedDate": null,
+            "returnTime": null
+          },
+          {
+            "id": 4,
+            "car": {
+              "id": 4,
+              "name": "Toyota Fortuner",
+              "carType": "SUV",
+              "dailyRate": 1200000
+            },
+            "customerName": "Pham Minh Duc",
+            "startDate": "2026-12-15",
+            "endDate": "2026-12-18",
+            "rentalFee": 4800000,
+            "status": "ON_TRIP",
+            "extensionCount": 0,
+            "extensionFee": 0,
+            "lateFee": 0,
+            "kmDriven": 0,
+            "extraKmFee": 0,
+            "serviceFee": 0,
+            "totalAmount": 0,
+            "returnedDate": null,
+            "returnTime": null
+          },
+          {
+            "id": 5,
+            "car": {
+              "id": 4,
+              "name": "Toyota Fortuner",
+              "carType": "SUV",
+              "dailyRate": 1200000
+            },
+            "customerName": "Vo Thu Ha",
+            "startDate": "2026-12-21",
+            "endDate": "2026-12-23",
+            "rentalFee": 3600000,
+            "status": "BOOKED",
+            "extensionCount": 0,
+            "extensionFee": 0,
+            "lateFee": 0,
+            "kmDriven": 0,
+            "extraKmFee": 0,
+            "serviceFee": 0,
+            "totalAmount": 0,
+            "returnedDate": null,
+            "returnTime": null
+          }
+        ],
+        "page": 1,
+        "size": 5,
+        "totalItems": 22,
+        "totalPages": 5
+      },
+      "passed": true
+    },
+    {
+      "name": "last page",
+      "method": "GET",
+      "path": "/api/bookings?page=5&size=5",
+      "status": 200,
+      "response": {
+        "bookings": [
+          {
+            "id": 21,
+            "car": {
+              "id": 3,
+              "name": "Mazda 3",
+              "carType": "SEDAN",
+              "dailyRate": 850000
+            },
+            "customerName": "Quach Bao Tran",
+            "startDate": "2026-11-26",
+            "endDate": "2026-11-30",
+            "rentalFee": 4250000,
+            "status": "RETURNED",
+            "extensionCount": 0,
+            "extensionFee": 0,
+            "lateFee": 0,
+            "kmDriven": 1300,
+            "extraKmFee": 200000,
+            "serviceFee": 178000,
+            "totalAmount": 4628000,
+            "returnedDate": "2026-11-30",
+            "returnTime": "18:00"
+          },
+          {
+            "id": 22,
+            "car": {
+              "id": 8,
+              "name": "Ford Everest",
+              "carType": "SUV",
+              "dailyRate": 1300000
+            },
+            "customerName": "Chu Van Kien",
+            "startDate": "2026-12-25",
+            "endDate": "2026-12-27",
+            "rentalFee": 3900000,
+            "status": "CANCELLED",
+            "extensionCount": 0,
+            "extensionFee": 0,
+            "lateFee": 0,
+            "kmDriven": 0,
+            "extraKmFee": 0,
+            "serviceFee": 0,
+            "totalAmount": 0,
+            "returnedDate": null,
+            "returnTime": null
+          }
+        ],
+        "page": 5,
+        "size": 5,
+        "totalItems": 22,
+        "totalPages": 5
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid page=0",
+      "method": "GET",
+      "path": "/api/bookings?page=0",
+      "status": 400,
+      "response": {
+        "error": "page must be a positive integer"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid page=1.5",
+      "method": "GET",
+      "path": "/api/bookings?page=1.5",
+      "status": 400,
+      "response": {
+        "error": "page must be a positive integer"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid page=",
+      "method": "GET",
+      "path": "/api/bookings?page=",
+      "status": 400,
+      "response": {
+        "error": "page must be a positive integer"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid size=0",
+      "method": "GET",
+      "path": "/api/bookings?size=0",
+      "status": 400,
+      "response": {
+        "error": "size must be a positive integer"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid size=51",
+      "method": "GET",
+      "path": "/api/bookings?size=51",
+      "status": 400,
+      "response": {
+        "error": "size must be between 1 and 50"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid size=1.5",
+      "method": "GET",
+      "path": "/api/bookings?size=1.5",
+      "status": 400,
+      "response": {
+        "error": "size must be a positive integer"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid size=abc",
+      "method": "GET",
+      "path": "/api/bookings?size=abc",
+      "status": 400,
+      "response": {
+        "error": "size must be a positive integer"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid carType=VAN",
+      "method": "GET",
+      "path": "/api/bookings?carType=VAN",
+      "status": 400,
+      "response": {
+        "error": "Invalid carType filter"
+      },
+      "passed": true
+    },
+    {
+      "name": "empty page 9999",
+      "method": "GET",
+      "path": "/api/bookings?page=9999&size=5",
+      "status": 200,
+      "response": {
+        "bookings": [],
+        "page": 9999,
+        "size": 5,
+        "totalItems": 22,
+        "totalPages": 5
+      },
+      "passed": true
+    },
+    {
+      "name": "empty page 999999999999999999999999999999999999999999",
+      "method": "GET",
+      "path": "/api/bookings?page=999999999999999999999999999999999999999999&size=5",
+      "status": 200,
+      "response": {
+        "bookings": [],
+        "page": 1e+42,
+        "size": 5,
+        "totalItems": 22,
+        "totalPages": 5
+      },
+      "passed": true
+    },
+    {
+      "name": "combined filter",
+      "method": "GET",
+      "path": "/api/bookings?status=BOOKED&carType=SEDAN&page=1&size=5",
+      "status": 200,
+      "response": {
+        "bookings": [
+          {
+            "id": 1,
+            "car": {
+              "id": 1,
+              "name": "Toyota Vios",
+              "carType": "SEDAN",
+              "dailyRate": 700000
+            },
+            "customerName": "Nguyen Van An",
+            "startDate": "2026-12-18",
+            "endDate": "2026-12-20",
+            "rentalFee": 2100000,
+            "status": "BOOKED",
+            "extensionCount": 0,
+            "extensionFee": 0,
+            "lateFee": 0,
+            "kmDriven": 0,
+            "extraKmFee": 0,
+            "serviceFee": 0,
+            "totalAmount": 0,
+            "returnedDate": null,
+            "returnTime": null
+          },
+          {
+            "id": 2,
+            "car": {
+              "id": 2,
+              "name": "Honda City",
+              "carType": "SEDAN",
+              "dailyRate": 750000
+            },
+            "customerName": "Tran Thi Bich",
+            "startDate": "2026-12-19",
+            "endDate": "2026-12-21",
+            "rentalFee": 2250000,
+            "status": "BOOKED",
+            "extensionCount": 0,
+            "extensionFee": 0,
+            "lateFee": 0,
+            "kmDriven": 0,
+            "extraKmFee": 0,
+            "serviceFee": 0,
+            "totalAmount": 0,
+            "returnedDate": null,
+            "returnTime": null
+          },
+          {
+            "id": 3,
+            "car": {
+              "id": 3,
+              "name": "Mazda 3",
+              "carType": "SEDAN",
+              "dailyRate": 850000
+            },
+            "customerName": "Le Hoang Nam",
+            "startDate": "2026-12-17",
+            "endDate": "2026-12-20",
+            "rentalFee": 3400000,
+            "status": "BOOKED",
+            "extensionCount": 0,
+            "extensionFee": 0,
+            "lateFee": 0,
+            "kmDriven": 0,
+            "extraKmFee": 0,
+            "serviceFee": 0,
+            "totalAmount": 0,
+            "returnedDate": null,
+            "returnTime": null
+          },
+          {
+            "id": 12,
+            "car": {
+              "id": 3,
+              "name": "Mazda 3",
+              "carType": "SEDAN",
+              "dailyRate": 850000
+            },
+            "customerName": "Trinh Bao Ngoc",
+            "startDate": "2026-12-22",
+            "endDate": "2026-12-26",
+            "rentalFee": 4250000,
+            "status": "BOOKED",
+            "extensionCount": 0,
+            "extensionFee": 0,
+            "lateFee": 0,
+            "kmDriven": 0,
+            "extraKmFee": 0,
+            "serviceFee": 0,
+            "totalAmount": 0,
+            "returnedDate": null,
+            "returnTime": null
+          }
+        ],
+        "page": 1,
+        "size": 5,
+        "totalItems": 4,
+        "totalPages": 1
+      },
+      "passed": true
+    },
+    {
+      "name": "pickup 2 expects 409",
+      "method": "POST",
+      "path": "/api/bookings/2/pickup",
+      "status": 409,
+      "response": {
+        "error": "Pick-up is allowed on the start date or the following day"
+      },
+      "passed": true
+    },
+    {
+      "name": "pickup 10 expects 409",
+      "method": "POST",
+      "path": "/api/bookings/10/pickup",
+      "status": 409,
+      "response": {
+        "error": "Pick-up is allowed on the start date or the following day"
+      },
+      "passed": true
+    },
+    {
+      "name": "pickup 6 expects 409",
+      "method": "POST",
+      "path": "/api/bookings/6/pickup",
+      "status": 409,
+      "response": {
+        "error": "Only BOOKED bookings can be picked up"
+      },
+      "passed": true
+    },
+    {
+      "name": "pickup 999999 expects 404",
+      "method": "POST",
+      "path": "/api/bookings/999999/pickup",
+      "status": 404,
+      "response": {
+        "error": "Booking not found"
+      },
+      "passed": true
+    },
+    {
+      "name": "pickup 1 expects 200",
+      "method": "POST",
+      "path": "/api/bookings/1/pickup",
+      "status": 200,
+      "response": {
+        "booking": {
+          "id": 1,
+          "car": {
+            "id": 1,
+            "name": "Toyota Vios",
+            "carType": "SEDAN",
+            "dailyRate": 700000
+          },
+          "customerName": "Nguyen Van An",
+          "startDate": "2026-12-18",
+          "endDate": "2026-12-20",
+          "rentalFee": 2100000,
+          "status": "ON_TRIP",
+          "extensionCount": 0,
+          "extensionFee": 0,
+          "lateFee": 0,
+          "kmDriven": 0,
+          "extraKmFee": 0,
+          "serviceFee": 0,
+          "totalAmount": 0,
+          "returnedDate": null,
+          "returnTime": null
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "pickup 3 expects 200",
+      "method": "POST",
+      "path": "/api/bookings/3/pickup",
+      "status": 200,
+      "response": {
+        "booking": {
+          "id": 3,
+          "car": {
+            "id": 3,
+            "name": "Mazda 3",
+            "carType": "SEDAN",
+            "dailyRate": 850000
+          },
+          "customerName": "Le Hoang Nam",
+          "startDate": "2026-12-17",
+          "endDate": "2026-12-20",
+          "rentalFee": 3400000,
+          "status": "ON_TRIP",
+          "extensionCount": 0,
+          "extensionFee": 0,
+          "lateFee": 0,
+          "kmDriven": 0,
+          "extraKmFee": 0,
+          "serviceFee": 0,
+          "totalAmount": 0,
+          "returnedDate": null,
+          "returnTime": null
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "pickup 1 expects 409",
+      "method": "POST",
+      "path": "/api/bookings/1/pickup",
+      "status": 409,
+      "response": {
+        "error": "Only BOOKED bookings can be picked up"
+      },
+      "passed": true
+    }
+  ]
+}

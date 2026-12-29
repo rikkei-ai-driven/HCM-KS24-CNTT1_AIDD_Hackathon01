@@ -5,17 +5,20 @@ import com.cargo.exception.ApiException;
 import com.cargo.model.Booking;
 import com.cargo.model.BookingStatus;
 import com.cargo.model.Car;
+import com.cargo.model.CarType;
 import com.cargo.repository.BookingRepository;
 import com.cargo.repository.CarRepository;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
+import java.math.BigInteger;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class BookingService {
@@ -62,7 +65,19 @@ public class BookingService {
     return carRepository.findAllByOrderByIdAsc();
   }
 
-  public Map<String, Object> listBookings(String statusFilter, int page, int size) {
+  private BigInteger parsePositiveInteger(String raw, String fieldName, int defaultValue) {
+    if (raw == null) return BigInteger.valueOf(defaultValue);
+    if (!raw.matches("[0-9]+")) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, fieldName + " must be a positive integer");
+    }
+    BigInteger value = new BigInteger(raw);
+    if (value.signum() <= 0) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, fieldName + " must be a positive integer");
+    }
+    return value;
+  }
+
+  public Map<String, Object> listBookings(String statusFilter, String carTypeFilter, String rawPage, String rawSize) {
     BookingStatus status = null;
     if (statusFilter != null && !statusFilter.isEmpty()) {
       try {
@@ -72,15 +87,35 @@ public class BookingService {
       }
     }
 
+    CarType carType = null;
+    if (carTypeFilter != null && !carTypeFilter.isEmpty()) {
+      try {
+        carType = CarType.valueOf(carTypeFilter);
+      } catch (IllegalArgumentException ex) {
+        throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid carType filter");
+      }
+    }
+    BigInteger page = parsePositiveInteger(rawPage, "page", 1);
+    BigInteger parsedSize = parsePositiveInteger(rawSize, "size", 10);
+    if (parsedSize.compareTo(BigInteger.valueOf(50)) > 0) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "size must be between 1 and 50");
+    }
+    int size = parsedSize.intValueExact();
+
     List<Booking> bookings = bookingRepository.findAllByOrderByIdAsc();
     if (status != null) {
       final BookingStatus targetStatus = status;
       bookings = bookings.stream().filter(b -> b.getStatus() == targetStatus).toList();
     }
+    if (carType != null) {
+      final CarType targetCarType = carType;
+      bookings = bookings.stream().filter(b -> b.getCar().getCarType() == targetCarType).toList();
+    }
 
     int totalItems = bookings.size();
-    int totalPages = (totalItems + size - 1) / size;
-    int fromIndex = Math.min(page * size, totalItems);
+    int totalPages = (int) ((totalItems + (long) size - 1) / size);
+    int fromIndex = page.compareTo(BigInteger.valueOf(totalPages)) > 0
+        ? totalItems : (page.intValueExact() - 1) * size;
     int toIndex = Math.min(fromIndex + size, totalItems);
 
     Map<String, Object> result = new LinkedHashMap<>();
@@ -90,6 +125,21 @@ public class BookingService {
     result.put("totalItems", totalItems);
     result.put("totalPages", totalPages);
     return result;
+  }
+
+  @Transactional
+  public Booking pickUpCar(Long bookingId) {
+    Booking booking = bookingRepository.findById(bookingId)
+        .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Booking not found"));
+    if (booking.getStatus() != BookingStatus.BOOKED) {
+      throw new ApiException(HttpStatus.CONFLICT, "Only BOOKED bookings can be picked up");
+    }
+    long daysSinceStart = ChronoUnit.DAYS.between(booking.getStartDate(), getToday());
+    if (daysSinceStart < 0 || daysSinceStart > 1) {
+      throw new ApiException(HttpStatus.CONFLICT, "Pick-up is allowed on the start date or the following day");
+    }
+    booking.setStatus(BookingStatus.ON_TRIP);
+    return bookingRepository.save(booking);
   }
 
   private boolean hasConflict(Long carId, LocalDate start, LocalDate end) {
