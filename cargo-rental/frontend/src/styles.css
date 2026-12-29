@@ -47,3 +47,10 @@ th { background: #f1f5f9; }
 .banner.err { background: #fee2e2; color: #991b1b; }
 .pager { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
 button:disabled { background: #94a3b8; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; min-width: 120px; }
+.filter-row { align-items: center; flex-wrap: wrap; }
+.filter-row h3 { margin: 0; }
+@media (max-width: 720px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .card { overflow-x: auto; }
+}

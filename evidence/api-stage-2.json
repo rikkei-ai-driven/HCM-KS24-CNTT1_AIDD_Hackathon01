@@ -1,0 +1,391 @@
+{
+  "at": "2026-12-29T06:14:36.215Z",
+  "base": "http://localhost:8080",
+  "stage": "2",
+  "results": [
+    {
+      "name": "invalid extraDays {}",
+      "method": "POST",
+      "path": "/api/bookings/8/extend",
+      "input": {},
+      "status": 400,
+      "response": {
+        "error": "extraDays must be a JSON integer between 1 and 10"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid extraDays {\"extraDays\":null}",
+      "method": "POST",
+      "path": "/api/bookings/8/extend",
+      "input": {
+        "extraDays": null
+      },
+      "status": 400,
+      "response": {
+        "error": "extraDays must be a JSON integer between 1 and 10"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid extraDays {\"extraDays\":0}",
+      "method": "POST",
+      "path": "/api/bookings/8/extend",
+      "input": {
+        "extraDays": 0
+      },
+      "status": 400,
+      "response": {
+        "error": "extraDays must be a JSON integer between 1 and 10"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid extraDays {\"extraDays\":11}",
+      "method": "POST",
+      "path": "/api/bookings/8/extend",
+      "input": {
+        "extraDays": 11
+      },
+      "status": 400,
+      "response": {
+        "error": "extraDays must be a JSON integer between 1 and 10"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid extraDays {\"extraDays\":2.5}",
+      "method": "POST",
+      "path": "/api/bookings/8/extend",
+      "input": {
+        "extraDays": 2.5
+      },
+      "status": 400,
+      "response": {
+        "error": "extraDays must be a JSON integer between 1 and 10"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid extraDays {\"extraDays\":\"3\"}",
+      "method": "POST",
+      "path": "/api/bookings/8/extend",
+      "input": {
+        "extraDays": "3"
+      },
+      "status": 400,
+      "response": {
+        "error": "extraDays must be a JSON integer between 1 and 10"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid extraDays {\"extraDays\":true}",
+      "method": "POST",
+      "path": "/api/bookings/8/extend",
+      "input": {
+        "extraDays": true
+      },
+      "status": 400,
+      "response": {
+        "error": "extraDays must be a JSON integer between 1 and 10"
+      },
+      "passed": true
+    },
+    {
+      "name": "extension rejected 999999",
+      "method": "POST",
+      "path": "/api/bookings/999999/extend",
+      "input": {
+        "extraDays": 1
+      },
+      "status": 404,
+      "response": {
+        "error": "Booking not found"
+      },
+      "passed": true
+    },
+    {
+      "name": "extension rejected 9",
+      "method": "POST",
+      "path": "/api/bookings/9/extend",
+      "input": {
+        "extraDays": 1
+      },
+      "status": 409,
+      "response": {
+        "error": "Maximum of 3 extensions reached"
+      },
+      "passed": true
+    },
+    {
+      "name": "extension rejected 6",
+      "method": "POST",
+      "path": "/api/bookings/6/extend",
+      "input": {
+        "extraDays": 1
+      },
+      "status": 409,
+      "response": {
+        "error": "Booking is overdue; return the car instead"
+      },
+      "passed": true
+    },
+    {
+      "name": "extension rejected 11",
+      "method": "POST",
+      "path": "/api/bookings/11/extend",
+      "input": {
+        "extraDays": 1
+      },
+      "status": 409,
+      "response": {
+        "error": "Only BOOKED or ON_TRIP bookings can be extended"
+      },
+      "passed": true
+    },
+    {
+      "name": "extension rejected 15",
+      "method": "POST",
+      "path": "/api/bookings/15/extend",
+      "input": {
+        "extraDays": 1
+      },
+      "status": 409,
+      "response": {
+        "error": "Only BOOKED or ON_TRIP bookings can be extended"
+      },
+      "passed": true
+    },
+    {
+      "name": "extension rejected 4",
+      "method": "POST",
+      "path": "/api/bookings/4/extend",
+      "input": {
+        "extraDays": 2
+      },
+      "status": 409,
+      "response": {
+        "error": "Extension needs one free cleaning day before another booking"
+      },
+      "passed": true
+    },
+    {
+      "name": "failed extension unchanged",
+      "method": "GET",
+      "path": "/api/bookings/4",
+      "status": 200,
+      "response": {
+        "history": [],
+        "booking": {
+          "id": 4,
+          "car": {
+            "id": 4,
+            "name": "Toyota Fortuner",
+            "carType": "SUV",
+            "dailyRate": 1200000
+          },
+          "customerName": "Pham Minh Duc",
+          "startDate": "2026-12-15",
+          "endDate": "2026-12-18",
+          "rentalFee": 4800000,
+          "status": "ON_TRIP",
+          "extensionCount": 0,
+          "extensionFee": 0,
+          "lateFee": 0,
+          "kmDriven": 0,
+          "extraKmFee": 0,
+          "serviceFee": 0,
+          "totalAmount": 0,
+          "returnedDate": null,
+          "returnTime": null
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "extension 7 days",
+      "method": "POST",
+      "path": "/api/bookings/8/extend",
+      "input": {
+        "extraDays": 7
+      },
+      "status": 200,
+      "response": {
+        "fee": 4600000,
+        "history": [
+          {
+            "id": 1,
+            "bookingId": 8,
+            "oldEndDate": "2026-12-23",
+            "newEndDate": "2026-12-30",
+            "addedDays": 7,
+            "fee": 4600000,
+            "createdAt": "2026-12-18"
+          }
+        ],
+        "booking": {
+          "id": 8,
+          "car": {
+            "id": 6,
+            "name": "Mitsubishi Xpander",
+            "carType": "MPV",
+            "dailyRate": 800000
+          },
+          "customerName": "Hoang Gia Bao",
+          "startDate": "2026-12-20",
+          "endDate": "2026-12-30",
+          "rentalFee": 3200000,
+          "status": "BOOKED",
+          "extensionCount": 1,
+          "extensionFee": 4600000,
+          "lateFee": 0,
+          "kmDriven": 0,
+          "extraKmFee": 0,
+          "serviceFee": 0,
+          "totalAmount": 0,
+          "returnedDate": null,
+          "returnTime": null
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "extension 1 day",
+      "method": "POST",
+      "path": "/api/bookings/4/extend",
+      "input": {
+        "extraDays": 1
+      },
+      "status": 200,
+      "response": {
+        "fee": 1200000,
+        "history": [
+          {
+            "id": 2,
+            "bookingId": 4,
+            "oldEndDate": "2026-12-18",
+            "newEndDate": "2026-12-19",
+            "addedDays": 1,
+            "fee": 1200000,
+            "createdAt": "2026-12-18"
+          }
+        ],
+        "booking": {
+          "id": 4,
+          "car": {
+            "id": 4,
+            "name": "Toyota Fortuner",
+            "carType": "SUV",
+            "dailyRate": 1200000
+          },
+          "customerName": "Pham Minh Duc",
+          "startDate": "2026-12-15",
+          "endDate": "2026-12-19",
+          "rentalFee": 4800000,
+          "status": "ON_TRIP",
+          "extensionCount": 1,
+          "extensionFee": 1200000,
+          "lateFee": 0,
+          "kmDriven": 0,
+          "extraKmFee": 0,
+          "serviceFee": 0,
+          "totalAmount": 0,
+          "returnedDate": null,
+          "returnTime": null
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "extension 2 days cancelled booking ignored",
+      "method": "POST",
+      "path": "/api/bookings/14/extend",
+      "input": {
+        "extraDays": 2
+      },
+      "status": 200,
+      "response": {
+        "fee": 2600000,
+        "history": [
+          {
+            "id": 3,
+            "bookingId": 14,
+            "oldEndDate": "2026-12-23",
+            "newEndDate": "2026-12-25",
+            "addedDays": 2,
+            "fee": 2600000,
+            "createdAt": "2026-12-18"
+          }
+        ],
+        "booking": {
+          "id": 14,
+          "car": {
+            "id": 8,
+            "name": "Ford Everest",
+            "carType": "SUV",
+            "dailyRate": 1300000
+          },
+          "customerName": "Cao Thi Thu",
+          "startDate": "2026-12-20",
+          "endDate": "2026-12-25",
+          "rentalFee": 5200000,
+          "status": "BOOKED",
+          "extensionCount": 1,
+          "extensionFee": 2600000,
+          "lateFee": 0,
+          "kmDriven": 0,
+          "extraKmFee": 0,
+          "serviceFee": 0,
+          "totalAmount": 0,
+          "returnedDate": null,
+          "returnTime": null
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "history read independently",
+      "method": "GET",
+      "path": "/api/bookings/8",
+      "status": 200,
+      "response": {
+        "history": [
+          {
+            "id": 1,
+            "bookingId": 8,
+            "oldEndDate": "2026-12-23",
+            "newEndDate": "2026-12-30",
+            "addedDays": 7,
+            "fee": 4600000,
+            "createdAt": "2026-12-18"
+          }
+        ],
+        "booking": {
+          "id": 8,
+          "car": {
+            "id": 6,
+            "name": "Mitsubishi Xpander",
+            "carType": "MPV",
+            "dailyRate": 800000
+          },
+          "customerName": "Hoang Gia Bao",
+          "startDate": "2026-12-20",
+          "endDate": "2026-12-30",
+          "rentalFee": 3200000,
+          "status": "BOOKED",
+          "extensionCount": 1,
+          "extensionFee": 4600000,
+          "lateFee": 0,
+          "kmDriven": 0,
+          "extraKmFee": 0,
+          "serviceFee": 0,
+          "totalAmount": 0,
+          "returnedDate": null,
+          "returnTime": null
+        }
+      },
+      "passed": true
+    }
+  ]
+}

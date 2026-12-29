@@ -24,7 +24,7 @@ class BookingServiceTest {
   void setUp() {
     bookings = mock(BookingRepository.class);
     cars = mock(CarRepository.class);
-    service = new BookingService(bookings, cars, "2026-12-18");
+    service = new BookingService(bookings, cars, mock(BookingExtensionRepository.class), "2026-12-18");
   }
 
   private Booking booking(long id, CarType type, BookingStatus status, String start) {

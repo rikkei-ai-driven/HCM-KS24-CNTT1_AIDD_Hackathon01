@@ -3,10 +3,13 @@ package com.cargo.service;
 import com.cargo.dto.CreateBookingRequest;
 import com.cargo.exception.ApiException;
 import com.cargo.model.Booking;
+import com.cargo.model.BookingExtension;
 import com.cargo.model.BookingStatus;
 import com.cargo.model.Car;
 import com.cargo.model.CarType;
 import com.cargo.repository.BookingRepository;
+import com.cargo.repository.BookingExtensionRepository;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.cargo.repository.CarRepository;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -27,14 +30,17 @@ public class BookingService {
 
   private final BookingRepository bookingRepository;
   private final CarRepository carRepository;
+  private final BookingExtensionRepository bookingExtensionRepository;
   private final String configuredToday;
 
   public BookingService(
       BookingRepository bookingRepository,
       CarRepository carRepository,
+      BookingExtensionRepository bookingExtensionRepository,
       @Value("${cargo.today:2026-12-18}") String configuredToday) {
     this.bookingRepository = bookingRepository;
     this.carRepository = carRepository;
+    this.bookingExtensionRepository = bookingExtensionRepository;
     this.configuredToday = configuredToday;
   }
 
@@ -147,6 +153,76 @@ public class BookingService {
         .anyMatch(other -> tooClose(start, end, other.getStartDate(), other.getEndDate()));
   }
 
+  private Booking findBooking(Long id) {
+    return bookingRepository.findById(id)
+        .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Booking not found"));
+  }
+
+  public Map<String, Object> getBookingDetail(Long id) {
+    return Map.of("booking", findBooking(id), "history", bookingExtensionRepository.findByBookingIdOrderByIdAsc(id));
+  }
+
+  private int parseExtraDays(JsonNode raw) {
+    if (raw == null || !raw.isIntegralNumber() || !raw.canConvertToInt()
+        || raw.intValue() < 1 || raw.intValue() > 10) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "extraDays must be a JSON integer between 1 and 10");
+    }
+    return raw.intValue();
+  }
+
+  public static int checkedMoney(long amount) {
+    if (amount < 0 || amount > Integer.MAX_VALUE) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "Calculated amount exceeds supported VND range");
+    }
+    return (int) amount;
+  }
+
+  public static int calculateExtensionFee(int dailyRate, int addedDays) {
+    long fullPriceDays = Math.min(addedDays, 2);
+    long discountedDays = Math.max(addedDays - 2, 0);
+    return checkedMoney(fullPriceDays * dailyRate + discountedDays * dailyRate * 75L / 100L);
+  }
+
+  @Transactional
+  public Map<String, Object> extendBooking(Long bookingId, JsonNode rawExtraDays) {
+    int addedDays = parseExtraDays(rawExtraDays);
+    Booking booking = findBooking(bookingId);
+    if (!HOLDING_STATUSES.contains(booking.getStatus())) {
+      throw new ApiException(HttpStatus.CONFLICT, "Only BOOKED or ON_TRIP bookings can be extended");
+    }
+    LocalDate today = getToday();
+    LocalDate oldEndDate = booking.getEndDate();
+    if (oldEndDate.isBefore(today)) {
+      throw new ApiException(HttpStatus.CONFLICT, "Booking is overdue; return the car instead");
+    }
+    if (booking.getExtensionCount() >= 3) {
+      throw new ApiException(HttpStatus.CONFLICT, "Maximum of 3 extensions reached");
+    }
+    LocalDate newEndDate = oldEndDate.plusDays(addedDays);
+    boolean conflict = bookingRepository.findByCarIdAndStatusIn(booking.getCar().getId(), HOLDING_STATUSES)
+        .stream().filter(other -> !other.getId().equals(bookingId))
+        .anyMatch(other -> tooClose(booking.getStartDate(), newEndDate, other.getStartDate(), other.getEndDate()));
+    if (conflict) {
+      throw new ApiException(HttpStatus.CONFLICT, "Extension needs one free cleaning day before another booking");
+    }
+    int fee = calculateExtensionFee(booking.getCar().getDailyRate(), addedDays);
+    int totalExtensionFee = checkedMoney((long) booking.getExtensionFee() + fee);
+    booking.setEndDate(newEndDate);
+    booking.setExtensionCount(booking.getExtensionCount() + 1);
+    booking.setExtensionFee(totalExtensionFee);
+    Booking saved = bookingRepository.save(booking);
+    BookingExtension extension = new BookingExtension();
+    extension.setBookingId(bookingId);
+    extension.setOldEndDate(oldEndDate);
+    extension.setNewEndDate(newEndDate);
+    extension.setAddedDays(addedDays);
+    extension.setFee(fee);
+    extension.setCreatedAt(today);
+    bookingExtensionRepository.save(extension);
+    return Map.of("booking", saved, "fee", fee,
+        "history", bookingExtensionRepository.findByBookingIdOrderByIdAsc(bookingId));
+  }
+
   public Booking createBooking(CreateBookingRequest request) {
     if (request == null || request.getCustomerName() == null || request.getCustomerName().isBlank()) {
       throw new ApiException(HttpStatus.BAD_REQUEST, "customerName is required");
@@ -177,7 +253,7 @@ public class BookingService {
     booking.setCustomerName(request.getCustomerName().trim());
     booking.setStartDate(startDate);
     booking.setEndDate(endDate);
-    booking.setRentalFee((int) days * car.getDailyRate());
+    booking.setRentalFee(checkedMoney(days * car.getDailyRate()));
     booking.setStatus(BookingStatus.BOOKED);
     return bookingRepository.save(booking);
   }
